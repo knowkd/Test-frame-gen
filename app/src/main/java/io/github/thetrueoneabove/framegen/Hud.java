@@ -109,30 +109,9 @@ final class Hud {
         handler.removeCallbacks(tick);
     }
 
-    static String format(float[] s, String status) {
-        String backend;
-        switch ((int) s[3]) {
-            case 1: backend = "LSFG"; break;
-            case 2: backend = "Built-in"; break;
-            case 3: backend = "CPU+GPU"; break;
-            case 4: backend = "CPU"; break;
-            case 5: backend = "ZeroFG"; break;
-            case 6: backend = "Ghostframe"; break;
-            case 7: backend = "Extrapolate"; break;
-            case 8: backend = "Pan"; break;
-            default: backend = "-";
-        }
-        String gpu = (int) s[3] == 4 ? "GPU 0 ms"
-                : s.length > 7 && s[7] > 0 ? String.format(Locale.US, "GPU %.1f ms", s[7]) : "GPU -";
-        int up = s.length > 9 ? (int) s[9] : 0;
-        String fsr = up > 0 && up < Prefs.UPSCALERS.length ? " " + Prefs.UPSCALERS[up] : "";
-        String protect = s.length > 8 && s[8] > 0 ? String.format(Locale.US, "  \u00b7  protecting game (%d)", (int) s[8]) : "";
-        // Capture delivers nothing while the screen is still, so x1 there means "no motion", not "broken".
-        String mode = s[0] < 1 ? backend + " waiting for motion (static screen)"
-                : s.length > 10 && s[10] > 0 ? backend + " paused (game fills the display)"
-                : String.format(Locale.US, "%s x%d", backend, (int) s[4]);
-                return String.format(Locale.US, "补帧 %.0f → %.0f FPS",s[0], s[1]);
-    }
+static String format(float[] s, String status) {
+    return String.format(Locale.US, "补帧 %.0f → %.0f FPS", s[0], s[1]);
+}
 
     /**
      * Last 60 s of game fps (blue), shown fps (white) and battery temperature (red, 25..50 degC
