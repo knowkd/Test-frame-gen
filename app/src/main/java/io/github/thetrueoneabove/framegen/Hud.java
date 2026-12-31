@@ -131,9 +131,7 @@ final class Hud {
         String mode = s[0] < 1 ? backend + " waiting for motion (static screen)"
                 : s.length > 10 && s[10] > 0 ? backend + " paused (game fills the display)"
                 : String.format(Locale.US, "%s x%d", backend, (int) s[4]);
-        return String.format(Locale.US,
-                "game %.0f fps \u2192 %.0f fps  \u00b7  %s  \u00b7  %s  \u00b7  %dx%d%s%s%n%s",
-                s[0], s[1], mode, gpu, (int) s[5], (int) s[6], fsr, protect, status);
+                return String.format(Locale.US, "补帧 %.0f → %.0f FPS",s[0], s[1]);
     }
 
     /**
