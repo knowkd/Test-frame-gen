@@ -110,29 +110,43 @@ final class Hud {
         running = false;
         handler.removeCallbacks(tick);
     }
+
 static long lastTime = 0;
 static long lastRx = 0;
+static String cachedSpeed = "↓ -- KB/s";
 
 static String netSpeed() {
-    long nowRx = TrafficStats.getTotalRxBytes();
     long now = SystemClock.elapsedRealtime();
-    if (nowRx == TrafficStats.UNSUPPORTED || lastTime == 0) {
+    if (now - lastTime < 500) {
+        return cachedSpeed;
+    }
+
+    long nowRx = TrafficStats.getTotalRxBytes();
+    if (nowRx < 0) {
+        cachedSpeed = "↓ -- KB/s";
+        lastTime = now;
+        return cachedSpeed;
+    }
+
+    if (lastTime == 0) {
         lastTime = now;
         lastRx = nowRx;
-        return "↓ 0 KB/s";
+        cachedSpeed = "↓ 0 KB/s";
+        return cachedSpeed;
     }
+
     long dt = now - lastTime;
-    if (dt <= 0) return "↓ 0 KB/s";
     long rx = (nowRx - lastRx) * 1000 / dt;
     lastTime = now;
     lastRx = nowRx;
 
     if (rx >= 1024 * 1024) {
-        return String.format(Locale.US, "↓ %.2f MB/s", rx / 1048576f);
+        cachedSpeed = String.format(Locale.US, "↓ %.2f MB/s", rx / 1048576f);
+    } else {
+        cachedSpeed = String.format(Locale.US, "↓ %.1f KB/s", rx / 1024f);
     }
-    return String.format(Locale.US, "↓ %.1f KB/s", rx / 1024f);
+    return cachedSpeed;
 }
-
 static String format(float[] s, String status) {
     return String.format(Locale.US, "%.0f → %.0f FPS\n%s", s[0], s[1], netSpeed());
 }
