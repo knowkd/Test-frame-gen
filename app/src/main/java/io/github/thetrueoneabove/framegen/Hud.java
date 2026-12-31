@@ -113,7 +113,8 @@ final class Hud {
 
 static long lastTime = 0;
 static long lastRx = 0;
-static String cachedSpeed = "↓ 0 KB/s";
+static long lastTx = 0;
+static String cachedSpeed = "↕ 0 KB/s";
 
 static String netSpeed() {
     long now = SystemClock.elapsedRealtime();
@@ -122,8 +123,9 @@ static String netSpeed() {
     }
 
     long nowRx = TrafficStats.getTotalRxBytes();
-    if (nowRx < 0) {
-        cachedSpeed = "↓ -- KB/s";
+    long nowTx = TrafficStats.getTotalTxBytes();
+    if (nowRx < 0 || nowTx < 0) {
+        cachedSpeed = "↕ -- KB/s";
         lastTime = now;
         return cachedSpeed;
     }
@@ -131,21 +133,25 @@ static String netSpeed() {
     if (lastTime == 0) {
         lastTime = now;
         lastRx = nowRx;
-        cachedSpeed = "↓ 0 KB/s";
+        lastTx = nowTx;
+        cachedSpeed = "↕ 0 KB/s";
         return cachedSpeed;
     }
 
     long dt = now - lastTime;
     long rx = (nowRx - lastRx) * 1000 / dt;
+    long tx = (nowTx - lastTx) * 1000 / dt;
+    long total = rx + tx; // 下行 + 上行
+
     lastTime = now;
     lastRx = nowRx;
+    lastTx = nowTx;
 
-    if (rx >= 1024 * 1024) {
-        cachedSpeed = String.format(Locale.US, "↓ %.2f MB/s", rx / 1048576f);
+    if (total >= 1024 * 1024) {
+        cachedSpeed = String.format(Locale.US, "↕ %.2f MB/s", total / 1048576f);
     } else {
-        // 不足 1KB/s 一律显示 0
-        long kb = rx / 1024;
-        cachedSpeed = String.format(Locale.US, "↓ %d KB/s", kb);
+        long kb = total / 1024;
+        cachedSpeed = String.format(Locale.US, "↕ %d KB/s", kb);
     }
     return cachedSpeed;
 }
