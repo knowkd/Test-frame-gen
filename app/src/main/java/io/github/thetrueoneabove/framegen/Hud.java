@@ -113,11 +113,11 @@ final class Hud {
 
 static long lastTime = 0;
 static long lastRx = 0;
-static String cachedSpeed = "↓ -- KB/s";
+static String cachedSpeed = "↓ 0 KB/s";
 
 static String netSpeed() {
     long now = SystemClock.elapsedRealtime();
-    if (now - lastTime < 500) {
+    if (now - lastTime < 1000) {
         return cachedSpeed;
     }
 
@@ -143,7 +143,9 @@ static String netSpeed() {
     if (rx >= 1024 * 1024) {
         cachedSpeed = String.format(Locale.US, "↓ %.2f MB/s", rx / 1048576f);
     } else {
-        cachedSpeed = String.format(Locale.US, "↓ %.1f KB/s", rx / 1024f);
+        // 不足 1KB/s 一律显示 0
+        long kb = rx / 1024;
+        cachedSpeed = String.format(Locale.US, "↓ %d KB/s", kb);
     }
     return cachedSpeed;
 }
