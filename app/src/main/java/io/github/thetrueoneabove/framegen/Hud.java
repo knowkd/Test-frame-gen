@@ -110,7 +110,7 @@ final class Hud {
     }
 
 static String format(float[] s, String status) {
-    return String.format(Locale.US, "补帧 %.0f → %.0f FPS", s[0], s[1]);
+    return String.format(Locale.US, "%.0f → %.0f FPS", s[0], s[1]);
 }
 
     /**
