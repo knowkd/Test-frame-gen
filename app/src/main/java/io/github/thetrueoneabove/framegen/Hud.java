@@ -156,9 +156,20 @@ static String netSpeed() {
     return cachedSpeed;
 }
 static String format(float[] s, String status) {
-    return String.format(Locale.US, "%.0f → %.0f FPS\n%s", s[0], s[1], netSpeed());
+    String backend;
+    switch ((int) s[3]) {
+        case 1: backend = "LSFG"; break;
+        case 2: backend = "Built-in"; break;
+        case 3: backend = "CPU+GPU"; break;
+        case 4: backend = "CPU"; break;
+        case 5: backend = "ZeroFG"; break;
+        case 6: backend = "Ghostframe"; break;
+        case 7: backend = "Extrapolate"; break;
+        case 8: backend = "Pan"; break;
+        default: backend = "-";
+    }
+    return String.format(Locale.US, "%s\n%.0f → %.0f FPS\n%s", backend, s[0], s[1], netSpeed());
 }
-
     /**
      * Last 60 s of game fps (blue), shown fps (white) and battery temperature (red, 25..50 degC
      * on the same height). Fps scale follows the highest value seen in the window.
